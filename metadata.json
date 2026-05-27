@@ -1,0 +1,6 @@
+{
+  "name": "Teens Church Platform",
+  "description": "A comprehensive full-stack Teens Church Management Platform featuring a public website for youth/teen ministry engagement and a secure leadership dashboard to track attendance, manage announcements, events, and test scores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

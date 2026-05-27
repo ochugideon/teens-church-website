@@ -209,21 +209,6 @@ export default function Home() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 max-w-4xl mx-auto mt-8">
 
-           <div className="text-center space-y-3 bg-brand-bg-card/30 p-8 rounded-3xl border border-brand-border/60 max-w-4xl mx-auto backdrop-blur-xs">
-          <img
-            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300"
-            alt="Pst Emem Davies"
-            className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-primary/20"
-            referrerPolicy="no-referrer"
-          />
-          <div>
-            <h3 className="font-bold text-brand-text text-base">Pst Emem Davies</h3>
-            <p className="text-xs text-accent font-mono font-bold tracking-wider mt-1">Chief Ministry Director</p>
-          </div>
-          <p className="text-xs text-brand-muted leading-relaxed font-sans italic pt-2 max-w-xl mx-auto">
-            "We encourage creative worship, drama tournaments, and skills mentorship. Every child is structured to shine out!"
-          </p>
-        </div>
 
           <div className="text-center space-y-3 bg-brand-bg-card/10 p-6 rounded-2xl border border-brand-border/40 hover:border-primary/50 transition-all hover:scale-102 duration-300">
             <img
@@ -240,6 +225,22 @@ export default function Home() {
               "My mission is to help teens encounter the person of Jesus and build deep Biblical logic to thrive."
             </p>
           </div>
+
+          <div className="text-center space-y-3 bg-brand-bg-card/30 p-8 rounded-3xl border border-brand-border/60 max-w-4xl mx-auto backdrop-blur-xs">
+          <img
+            src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300"
+            alt="Pst Emem Davies"
+            className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-primary/20"
+            referrerPolicy="no-referrer"
+          />
+          <div>
+            <h3 className="font-bold text-brand-text text-base">Pst Emem Davies</h3>
+            <p className="text-xs text-accent font-mono font-bold tracking-wider mt-1">Chief Ministry Director</p>
+          </div>
+          <p className="text-xs text-brand-muted leading-relaxed font-sans italic pt-2 max-w-xl mx-auto">
+            "We encourage creative worship, drama tournaments, and skills mentorship. Every child is structured to shine out!"
+          </p>
+        </div>
 
           <div className="text-center space-y-3 bg-brand-bg-card/10 p-6 rounded-2xl border border-brand-border/40 hover:border-primary/50 transition-all hover:scale-102 duration-300">
             <img

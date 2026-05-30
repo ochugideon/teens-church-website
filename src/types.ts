@@ -6,6 +6,12 @@ export interface User {
   role: 'admin' | 'teen';
   fullName: string;
   teenId?: string; // Links teen user to their teen profile
+  membershipId?: string;
+  membership_id?: string;
+  mustChangePassword?: boolean;
+  must_change_password?: boolean;
+  isActive?: boolean;
+  is_active?: boolean;
 }
 
 export interface TeenProfile {
@@ -19,6 +25,13 @@ export interface TeenProfile {
   groupName: string; // e.g. Grace Class, Zion Group, Daniel's Band
   profileImage: string; // Placeholder URL
   joinedDate: string;
+  membershipId?: string;
+  membership_id?: string;
+  mustChangePassword?: boolean;
+  must_change_password?: boolean;
+  isActive?: boolean;
+  is_active?: boolean;
+  email?: string;
 }
 
 export interface AttendanceRecord {

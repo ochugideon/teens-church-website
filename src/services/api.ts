@@ -167,6 +167,45 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
   const events = getStoredList('events', seedEvents);
   const tests = getStoredList('tests', seedTests);
 
+  // Ensure the mock lists always have the required fields! (Dynamic backfill)
+  let mockModified = false;
+  users.forEach((u: any) => {
+    if (u.isActive === undefined) { u.isActive = true; mockModified = true; }
+    if (u.is_active === undefined) { u.is_active = true; mockModified = true; }
+    if (u.mustChangePassword === undefined) { u.mustChangePassword = false; mockModified = true; }
+    if (u.must_change_password === undefined) { u.must_change_password = false; mockModified = true; }
+    if (u.role === 'teen' && !u.membershipId) {
+      if (u.username === 'samuel') { u.membershipId = 'TC001'; u.membership_id = 'TC001'; }
+      else if (u.username === 'esther') { u.membershipId = 'TC002'; u.membership_id = 'TC002'; }
+      else if (u.username === 'david') { u.membershipId = 'TC003'; u.membership_id = 'TC003'; }
+      else if (u.username === 'sarah') { u.membershipId = 'TC004'; u.membership_id = 'TC004'; }
+      else {
+        u.membershipId = 'TC' + String(Math.floor(100 + Math.random() * 900));
+        u.membership_id = u.membershipId;
+      }
+      mockModified = true;
+    }
+  });
+  teens.forEach((t: any) => {
+    if (t.isActive === undefined) { t.isActive = true; mockModified = true; }
+    if (t.is_active === undefined) { t.is_active = true; mockModified = true; }
+    if (!t.membershipId) {
+      const matchedUser = users.find((u: any) => u.teenId === t.id);
+      if (matchedUser) {
+        t.membershipId = matchedUser.membershipId;
+        t.membership_id = matchedUser.membership_id;
+      } else {
+        t.membershipId = 'TC' + String(Math.floor(100 + Math.random() * 900));
+        t.membership_id = t.membershipId;
+      }
+      mockModified = true;
+    }
+  });
+  if (mockModified) {
+    setStoredList('users', users);
+    setStoredList('teens', teens);
+  }
+
   // Parse payload data
   let payload: any = {};
   if (config.data) {
@@ -183,7 +222,7 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
 
   // --- 1. AUTH MODULE ---
   if (cleanUrl === '/auth/login' && method === 'post') {
-    const { username, password } = payload;
+    const { membershipId, username, password } = payload;
     if (!username || !password) {
       return makeError('Username and password are required', 400, config);
     }
@@ -193,6 +232,20 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
 
     if (!foundUser) {
       return makeError('Invalid username or password', 401, config);
+    }
+
+    // Active status check
+    const activeStatus = foundUser.isActive !== false && foundUser.is_active !== false;
+    if (!activeStatus) {
+      return makeError('Your account has been deactivated. Please contact an administrator.', 403, config);
+    }
+
+    // Membership ID validation for teens
+    if (foundUser.role === 'teen') {
+      const uMid = foundUser.membershipId || foundUser.membership_id;
+      if (!membershipId || !uMid || membershipId.toLowerCase().trim() !== uMid.toLowerCase().trim()) {
+        return makeError('Invalid Membership ID for this account', 401, config);
+      }
     }
 
     // Check credentials under local simulation (allow direct comparison or standard seed defaults)
@@ -213,81 +266,24 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
       username: foundUser.username,
       role: foundUser.role,
       fullName: foundUser.fullName,
-      teenId: foundUser.teenId
+      teenId: foundUser.teenId,
+      membershipId: foundUser.membershipId || foundUser.membership_id,
+      membership_id: foundUser.membershipId || foundUser.membership_id,
+      mustChangePassword: foundUser.mustChangePassword || foundUser.must_change_password,
+      must_change_password: foundUser.mustChangePassword || foundUser.must_change_password,
+      isActive: true,
+      is_active: true
     };
 
     return makeResponse({ token, user: userPayload }, 200, config);
   }
 
   if (cleanUrl === '/auth/register-admin' && method === 'post') {
-    const { username, password, fullName } = payload;
-    if (!username || !password || !fullName) {
-      return makeError('All fields are required', 400, config);
-    }
-
-    const userExists = users.some((u: any) => u.username.toLowerCase() === username.toLowerCase().trim());
-    if (userExists) {
-      return makeError('Username already taken', 400, config);
-    }
-
-    const newUser = {
-      id: 'usr_' + Date.now(),
-      username: username.toLowerCase().trim(),
-      role: 'admin' as const,
-      fullName: fullName,
-      passwordHash: password
-    };
-
-    users.push(newUser);
-    setStoredList('users', users);
-
-    return makeResponse({ message: 'Admin account created successfully' }, 201, config);
+    return makeError('Public leader registration is disabled. Please contact system administrator.', 403, config);
   }
 
   if (cleanUrl === '/auth/register-teen' && method === 'post') {
-    const { username, password, fullName } = payload;
-    if (!username || !password) {
-      return makeError('Username and password are required', 400, config);
-    }
-
-    const userExists = users.some((u: any) => u.username.toLowerCase() === username.toLowerCase().trim());
-    if (userExists) {
-      return makeError('Username already taken', 400, config);
-    }
-
-    const normUsername = username.toLowerCase().trim();
-    const displayFullName = fullName && fullName.trim() ? fullName.trim() : username;
-    const teenId = 'tn_' + Date.now();
-
-    const newTeen = {
-      id: teenId,
-      username: normUsername,
-      fullName: displayFullName,
-      age: 15,
-      gender: 'Male' as const,
-      phoneNumber: '',
-      department: 'None',
-      groupName: 'Young Teens',
-      profileImage: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
-      joinedDate: new Date().toISOString().split('T')[0]
-    };
-
-    const newUser = {
-      id: 'usr_' + Date.now(),
-      username: normUsername,
-      role: 'teen' as const,
-      fullName: displayFullName,
-      teenId,
-      passwordHash: password
-    };
-
-    teens.push(newTeen);
-    users.push(newUser);
-
-    setStoredList('teens', teens);
-    setStoredList('users', users);
-
-    return makeResponse({ message: 'Teens account registered successfully' }, 201, config);
+    return makeError('Public registration is disabled. Only leaders can register teens.', 403, config);
   }
 
   if (cleanUrl === '/auth/me' && method === 'get') {
@@ -297,6 +293,53 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
       return makeError('Unauthenticated context', 401, config);
     }
     return makeResponse({ user: JSON.parse(savedUser) }, 200, config);
+  }
+
+  if (cleanUrl === '/auth/change-password' && method === 'post') {
+    const { newPassword } = payload;
+    if (!newPassword || newPassword.trim().length < 4) {
+      return makeError('New password must be at least 4 characters long', 400, config);
+    }
+
+    const savedUser = localStorage.getItem('teens_church_user');
+    if (!savedUser) {
+      return makeError('Unauthenticated context', 401, config);
+    }
+
+    const activeUser = JSON.parse(savedUser);
+    const foundUser = users.find((u: any) => u.id === activeUser.id);
+    if (!foundUser) {
+      return makeError('User account not found', 404, config);
+    }
+
+    foundUser.passwordHash = newPassword;
+    foundUser.mustChangePassword = false;
+    foundUser.must_change_password = false;
+
+    if (foundUser.teenId) {
+      const teen = teens.find((t: any) => t.id === foundUser.teenId);
+      if (teen) {
+        teen.mustChangePassword = false;
+        teen.must_change_password = false;
+      }
+    }
+
+    setStoredList('users', users);
+    setStoredList('teens', teens);
+
+    const updatedUser = {
+      ...activeUser,
+      mustChangePassword: false,
+      must_change_password: false
+    };
+
+    localStorage.setItem('teens_church_user', JSON.stringify(updatedUser));
+
+    return makeResponse({
+      message: 'Password changed successfully',
+      user: updatedUser,
+      token: 'mock_jwt_token_' + Date.now()
+    }, 200, config);
   }
 
   if (cleanUrl === '/auth/reset-db' && method === 'post') {
@@ -337,40 +380,65 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
     }
 
     if (method === 'post') {
-      const { fullName, age, gender, phoneNumber, department, groupName, profileImage } = payload;
-      if (!fullName || !age || !gender || !groupName) {
-        return makeError('Name, age, gender, and group are required', 400, config);
+      const { fullName, username, age, gender, phoneNumber, department, groupName, profileImage, email } = payload;
+      if (!fullName || !username) {
+        return makeError('Full Name and Username are required fields', 400, config);
       }
 
-      const baseUsername = fullName.toLowerCase().replace(/[^a-z]/g, '').slice(0, 10) || 'teen';
-      let uniqueUsername = baseUsername;
-      let attempt = 1;
-      while (users.some((u: any) => u.username === uniqueUsername)) {
-        uniqueUsername = baseUsername + attempt;
-        attempt++;
+      const normUsername = username.toLowerCase().trim();
+      const exists = users.some((u: any) => u.username.toLowerCase() === normUsername);
+      if (exists) {
+        return makeError('Username already taken', 400, config);
       }
+
+      // Generate unique membership ID
+      let maxNum = 0;
+      users.forEach((u: any) => {
+        const mId = u.membershipId || u.membership_id;
+        if (mId && typeof mId === 'string' && mId.startsWith('TC')) {
+          const numPart = mId.substring(2);
+          const parsed = parseInt(numPart, 10);
+          if (!isNaN(parsed) && parsed > maxNum) {
+            maxNum = parsed;
+          }
+        }
+      });
+      const mId = `TC${String(maxNum + 1).padStart(3, '0')}`;
 
       const teenId = 'tn_' + Date.now();
       const newTeen = {
         id: teenId,
-        username: uniqueUsername,
+        username: normUsername,
         fullName,
-        age: parseInt(age),
-        gender,
+        age: age ? parseInt(age) : 15,
+        gender: gender || 'Male',
         phoneNumber: phoneNumber || '',
         department: department || 'None',
-        groupName,
+        groupName: groupName || "Daniel's Band",
         profileImage: profileImage || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
-        joinedDate: new Date().toISOString().split('T')[0]
+        joinedDate: new Date().toISOString().split('T')[0],
+        membershipId: mId,
+        membership_id: mId,
+        isActive: true,
+        is_active: true,
+        mustChangePassword: true,
+        must_change_password: true,
+        email: email || ''
       };
 
       const companionUser = {
         id: 'usr_' + Date.now(),
-        username: uniqueUsername,
+        username: normUsername,
         role: 'teen' as const,
         fullName,
         teenId,
-        passwordHash: 'teen123'
+        passwordHash: 'ChangeMe123!',
+        membershipId: mId,
+        membership_id: mId,
+        isActive: true,
+        is_active: true,
+        mustChangePassword: true,
+        must_change_password: true
       };
 
       teens.push(newTeen);
@@ -379,7 +447,7 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
       setStoredList('teens', teens);
       setStoredList('users', users);
 
-      return makeResponse({ teen: newTeen, defaultPassword: 'teen123' }, 201, config);
+      return makeResponse({ teen: newTeen, defaultPassword: 'ChangeMe123!' }, 201, config);
     }
   }
 
@@ -387,7 +455,7 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
   if (matchesTeenId) {
     const id = matchesTeenId[1];
     if (method === 'put') {
-      const { fullName, age, gender, phoneNumber, department, groupName, profileImage } = payload;
+      const { fullName, age, gender, phoneNumber, department, groupName, profileImage, email, isActive, is_active } = payload;
       const index = teens.findIndex((t: any) => t.id === id);
       if (index === -1) {
         return makeError('Teen profile not found', 404, config);
@@ -404,7 +472,10 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
         phoneNumber: phoneNumber !== undefined ? phoneNumber : teens[index].phoneNumber,
         department: department || teens[index].department,
         groupName: groupName || teens[index].groupName,
-        profileImage: profileImage || teens[index].profileImage
+        profileImage: profileImage || teens[index].profileImage,
+        email: email !== undefined ? email : teens[index].email,
+        isActive: isActive !== undefined ? isActive : (is_active !== undefined ? is_active : teens[index].isActive),
+        is_active: isActive !== undefined ? isActive : (is_active !== undefined ? is_active : teens[index].is_active)
       };
 
       teens[index] = updatedTeen;
@@ -414,6 +485,10 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
       const uIndex = users.findIndex((u: any) => u.teenId === id);
       if (uIndex !== -1) {
         users[uIndex].fullName = newName;
+        if (updatedTeen.isActive !== undefined) {
+          users[uIndex].isActive = updatedTeen.isActive;
+          users[uIndex].is_active = updatedTeen.isActive;
+        }
         setStoredList('users', users);
       }
 

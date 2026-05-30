@@ -9,7 +9,7 @@ interface AuthContextType {
   isAdmin: boolean;
   loading: boolean;
   error: string | null;
-  login: (username: string, password: string) => Promise<boolean>;
+  login: (membershipId: string, username: string, password: string) => Promise<boolean>;
   logout: () => void;
   setError: React.Dispatch<React.SetStateAction<string | null>>;
 }
@@ -60,11 +60,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return err?.response?.status === 401 || err?.response?.status === 403;
   };
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+  const login = async (membershipId: string, username: string, password: string): Promise<boolean> => {
     setLoading(true);
     setError(null);
     try {
-      const response = await api.post('/auth/login', { username, password });
+      const response = await api.post('/auth/login', { membershipId, username, password });
       const { token: receivedToken, user: receivedUser } = response.data;
       
       localStorage.setItem('teens_church_token', receivedToken);

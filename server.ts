@@ -77,13 +77,14 @@ const reqAdmin = (req: AuthenticatedRequest, res: Response, next: NextFunction) 
 };
 
 // ==========================================
+// ==========================================
 // 1. AUTHENTICATION MODULE
 // ==========================================
 
 // Login endpoint (handles both admin and teens based on credentials)
 app.post('/api/auth/login', (req: Request, res: Response) => {
-  const { username, password } = req.body;
-  console.log('[DEBUG AUTH] Login request received:', { username, hasPassword: !!password });
+  const { membershipId, username, password } = req.body;
+  console.log('[DEBUG AUTH] Login request received:', { membershipId, username, hasPassword: !!password });
 
   if (!username || !password) {
     console.log('[DEBUG AUTH] Missing username or password');
@@ -91,36 +92,52 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
   }
 
   const db = getDatabase();
-  let foundUser = db.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+  const normUser = username.toLowerCase().trim();
+  let foundUser = db.users.find(u => u.username.toLowerCase() === normUser);
 
   // Fail-safe user reconstruction if default credentials are not in database
   if (!foundUser) {
-    const norm = username.toLowerCase();
-    if (norm === 'admin') {
+    if (normUser === 'admin') {
       foundUser = {
         id: 'usr_admin1',
         username: 'admin',
         role: 'admin',
-        fullName: 'Sir Ochu Gideon',
-        passwordHash: bcrypt.hashSync('admin123', 10)
+        fullName: 'Pastor John Mark',
+        passwordHash: bcrypt.hashSync('admin123', 10),
+        isActive: true,
+        is_active: true,
+        mustChangePassword: false,
+        must_change_password: false
       };
-    } else if (norm === 'samuel') {
+    } else if (normUser === 'samuel') {
       foundUser = {
         id: 'usr_samuel',
         username: 'samuel',
         role: 'teen',
         fullName: 'Samuel Adebayo',
         teenId: 'tn_1',
-        passwordHash: bcrypt.hashSync('teen123', 10)
+        passwordHash: bcrypt.hashSync('teen123', 10),
+        membershipId: 'TC001',
+        membership_id: 'TC001',
+        isActive: true,
+        is_active: true,
+        mustChangePassword: false,
+        must_change_password: false
       };
-    } else if (norm === 'esther') {
+    } else if (normUser === 'esther') {
       foundUser = {
         id: 'usr_esther',
         username: 'esther',
         role: 'teen',
         fullName: 'Esther Vance',
         teenId: 'tn_2',
-        passwordHash: bcrypt.hashSync('teen123', 10)
+        passwordHash: bcrypt.hashSync('teen123', 10),
+        membershipId: 'TC002',
+        membership_id: 'TC002',
+        isActive: true,
+        is_active: true,
+        mustChangePassword: false,
+        must_change_password: false
       };
     }
   }
@@ -128,6 +145,20 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
   if (!foundUser) {
     console.log('[DEBUG AUTH] User not found for username:', username);
     return res.status(401).json({ error: 'Invalid username or password' });
+  }
+
+  // Active status check
+  const activeStatus = foundUser.isActive !== false && foundUser.is_active !== false;
+  if (!activeStatus) {
+    return res.status(403).json({ error: 'Your account has been deactivated. Please contact an administrator.' });
+  }
+
+  // If role is teen, membershipId is required
+  if (foundUser.role === 'teen') {
+    const userMId = foundUser.membershipId || foundUser.membership_id;
+    if (!membershipId || !userMId || membershipId.toLowerCase().trim() !== userMId.toLowerCase().trim()) {
+      return res.status(401).json({ error: 'Invalid Membership ID for this account' });
+    }
   }
 
   let isPasswordValid = false;
@@ -139,7 +170,6 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
 
   // Robust fallback logic for predefined credentials
   if (!isPasswordValid) {
-    const normUser = foundUser.username.toLowerCase();
     if (normUser === 'admin' && password === 'admin123') {
       isPasswordValid = true;
     } else if (normUser === 'samuel' && password === 'teen123') {
@@ -164,7 +194,13 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     username: foundUser.username,
     role: foundUser.role,
     fullName: foundUser.fullName,
-    teenId: foundUser.teenId
+    teenId: foundUser.teenId,
+    membershipId: foundUser.membershipId || foundUser.membership_id,
+    membership_id: foundUser.membershipId || foundUser.membership_id,
+    mustChangePassword: foundUser.mustChangePassword || foundUser.must_change_password,
+    must_change_password: foundUser.mustChangePassword || foundUser.must_change_password,
+    isActive: true,
+    is_active: true
   };
 
   const token = jwt.sign(tokenPayload, JWT_SECRET, { expiresIn: '7d' });
@@ -175,84 +211,65 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
   });
 });
 
-// Admin Registration
+// Admin Registration (Disabled)
 app.post('/api/auth/register-admin', (req: Request, res: Response) => {
-  const { username, password, fullName } = req.body;
-
-  if (!username || !password || !fullName) {
-    return res.status(400).json({ error: 'All fields are required' });
-  }
-
-  const db = getDatabase();
-  const userExists = db.users.some(u => u.username.toLowerCase() === username.toLowerCase());
-
-  if (userExists) {
-    return res.status(400).json({ error: 'Username already taken' });
-  }
-
-  const passwordHash = bcrypt.hashSync(password, 10);
-  const newUser = {
-    id: 'usr_' + Date.now().toString(),
-    username: username.toLowerCase(),
-    role: 'admin' as const,
-    fullName,
-    passwordHash
-  };
-
-  db.users.push(newUser);
-  updateDb(db);
-
-  return res.status(201).json({ message: 'Admin account created successfully' });
+  return res.status(403).json({ error: 'Public leader registration is disabled. Please contact system administrator.' });
 });
 
-// Teen Registration (just username and password)
+// Teen Registration (Disabled)
 app.post('/api/auth/register-teen', (req: Request, res: Response) => {
-  const { username, password, fullName } = req.body;
+  return res.status(403).json({ error: 'Public registration is disabled. Only leaders can register teens.' });
+});
 
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Username and password are required' });
+// Change Password Route
+app.post('/api/auth/change-password', reqAuth, (req: AuthenticatedRequest, res: Response) => {
+  const { newPassword } = req.body;
+  if (!newPassword || newPassword.trim().length < 4) {
+    return res.status(400).json({ error: 'New password must be at least 4 characters long' });
   }
 
   const db = getDatabase();
-  const userExists = db.users.some(u => u.username.toLowerCase() === username.toLowerCase().trim());
-
-  if (userExists) {
-    return res.status(400).json({ error: 'Username already taken' });
+  const foundUser = db.users.find(u => u.id === req.user?.id);
+  if (!foundUser) {
+    return res.status(404).json({ error: 'User not found' });
   }
 
-  const normUsername = username.toLowerCase().trim();
-  const displayFullName = fullName && fullName.trim() ? fullName.trim() : username;
+  foundUser.passwordHash = bcrypt.hashSync(newPassword, 10);
+  foundUser.mustChangePassword = false;
+  foundUser.must_change_password = false;
 
-  const passwordHash = bcrypt.hashSync(password, 10);
-  const teenId = 'tn_' + Date.now().toString();
+  // Also sync on teenProfile if exists
+  if (foundUser.teenId) {
+    const teen = db.teens.find(t => t.id === foundUser.teenId);
+    if (teen) {
+      teen.mustChangePassword = false;
+      teen.must_change_password = false;
+    }
+  }
 
-  const newTeen = {
-    id: teenId,
-    username: normUsername,
-    fullName: displayFullName,
-    age: 15, // Default age
-    gender: 'Male' as const, // Default gender
-    phoneNumber: '',
-    department: 'None',
-    groupName: 'Young Teens', // Matches age range
-    profileImage: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
-    joinedDate: new Date().toISOString().split('T')[0]
-  };
-
-  const newUser = {
-    id: 'usr_' + Date.now().toString(),
-    username: normUsername,
-    role: 'teen' as const,
-    fullName: displayFullName,
-    teenId,
-    passwordHash
-  };
-
-  db.teens.push(newTeen);
-  db.users.push(newUser);
   updateDb(db);
 
-  return res.status(201).json({ message: 'Teens account registered successfully' });
+  const updatedPayload = {
+    id: foundUser.id,
+    username: foundUser.username,
+    role: foundUser.role,
+    fullName: foundUser.fullName,
+    teenId: foundUser.teenId,
+    membershipId: foundUser.membershipId || foundUser.membership_id,
+    membership_id: foundUser.membershipId || foundUser.membership_id,
+    mustChangePassword: false,
+    must_change_password: false,
+    isActive: foundUser.isActive !== false && foundUser.is_active !== false,
+    is_active: foundUser.isActive !== false && foundUser.is_active !== false
+  };
+
+  const token = jwt.sign(updatedPayload, JWT_SECRET, { expiresIn: '7d' });
+
+  return res.json({
+    message: 'Password changed successfully',
+    user: updatedPayload,
+    token
+  });
 });
 
 // Force reseeding of developer base sandbox database 
@@ -306,58 +323,83 @@ app.get('/api/teens', reqAuth, (req: AuthenticatedRequest, res: Response) => {
 
 // Add teen profile (creates profile AND companion user account)
 app.post('/api/teens', reqAdmin, (req: AuthenticatedRequest, res: Response) => {
-  const { fullName, age, gender, phoneNumber, department, groupName, profileImage } = req.body;
+  const { fullName, username, age, gender, phoneNumber, department, groupName, profileImage, email } = req.body;
 
-  if (!fullName || !age || !gender || !groupName) {
-    return res.status(400).json({ error: 'Name, age, gender, and group/class are required' });
+  if (!fullName || !username) {
+    return res.status(400).json({ error: 'Full Name and Username are required' });
   }
 
-  // Generate lowercase username from fullName e.g. "Samuel Adebayo" -> "samuela" or unique string
-  const baseUsername = fullName.toLowerCase().replace(/[^a-z]/g, '').slice(0, 10);
   const db = getDatabase();
-  let uniqueUsername = baseUsername;
-  let attempt = 1;
-  while (db.users.some(u => u.username === uniqueUsername)) {
-    uniqueUsername = baseUsername + attempt;
-    attempt++;
+  const exists = db.users.some(u => u.username.toLowerCase() === username.toLowerCase().trim());
+  if (exists) {
+    return res.status(400).json({ error: 'Username already taken' });
   }
+
+  const normUsername = username.toLowerCase().trim();
+
+  // Generate unique membership ID (TC001, TC002, etc.)
+  let maxNum = 0;
+  db.users.forEach((u: any) => {
+    const mId = u.membershipId || u.membership_id;
+    if (mId && typeof mId === 'string' && mId.startsWith('TC')) {
+      const numPart = mId.substring(2);
+      const parsed = parseInt(numPart, 10);
+      if (!isNaN(parsed) && parsed > maxNum) {
+        maxNum = parsed;
+      }
+    }
+  });
+  const mId = `TC${String(maxNum + 1).padStart(3, '0')}`;
 
   const teenId = 'tn_' + Date.now();
   const newTeen: TeenProfile = {
     id: teenId,
-    username: uniqueUsername,
+    username: normUsername,
     fullName,
-    age: parseInt(age),
-    gender,
+    age: age ? parseInt(age) : 15,
+    gender: gender || 'Male',
     phoneNumber: phoneNumber || '',
     department: department || 'None',
-    groupName,
+    groupName: groupName || "Daniel's Band",
     profileImage: profileImage || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
-    joinedDate: new Date().toISOString().split('T')[0]
+    joinedDate: new Date().toISOString().split('T')[0],
+    membershipId: mId,
+    membership_id: mId,
+    isActive: true,
+    is_active: true,
+    mustChangePassword: true,
+    must_change_password: true,
+    email: email || ''
   };
 
-  // Add teen login profile config
-  const defaultPasswordHash = bcrypt.hashSync('teen123', 10);
+  // Add teen login profile config (default temporary password ChangeMe123!)
+  const defaultPasswordHash = bcrypt.hashSync('ChangeMe123!', 10);
   const companionUser = {
     id: 'usr_' + Date.now(),
-    username: uniqueUsername,
+    username: normUsername,
     role: 'teen' as const,
     fullName,
     teenId,
-    passwordHash: defaultPasswordHash
+    passwordHash: defaultPasswordHash,
+    membershipId: mId,
+    membership_id: mId,
+    isActive: true,
+    is_active: true,
+    mustChangePassword: true,
+    must_change_password: true
   };
 
   db.teens.push(newTeen);
   db.users.push(companionUser);
   updateDb(db);
 
-  return res.status(201).json({ teen: newTeen, defaultPassword: 'teen123' });
+  return res.status(201).json({ teen: newTeen, defaultPassword: 'ChangeMe123!' });
 });
 
 // Edit teen profile
 app.put('/api/teens/:id', reqAdmin, (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { fullName, age, gender, phoneNumber, department, groupName, profileImage } = req.body;
+  const { fullName, age, gender, phoneNumber, department, groupName, profileImage, email, isActive, is_active } = req.body;
 
   const db = getDatabase();
   const index = db.teens.findIndex(t => t.id === id);
@@ -374,7 +416,10 @@ app.put('/api/teens/:id', reqAdmin, (req: AuthenticatedRequest, res: Response) =
     phoneNumber: phoneNumber !== undefined ? phoneNumber : db.teens[index].phoneNumber,
     department: department || db.teens[index].department,
     groupName: groupName || db.teens[index].groupName,
-    profileImage: profileImage || db.teens[index].profileImage
+    profileImage: profileImage || db.teens[index].profileImage,
+    email: email !== undefined ? email : db.teens[index].email,
+    isActive: isActive !== undefined ? isActive : (is_active !== undefined ? is_active : db.teens[index].isActive),
+    is_active: isActive !== undefined ? isActive : (is_active !== undefined ? is_active : db.teens[index].is_active)
   };
 
   // Update name in matching table caches too
@@ -383,10 +428,14 @@ app.put('/api/teens/:id', reqAdmin, (req: AuthenticatedRequest, res: Response) =
 
   db.teens[index] = updatedTeen;
 
-  // Sync companion user full name
+  // Sync companion user info
   const uIndex = db.users.findIndex(u => u.teenId === id);
   if (uIndex !== -1) {
     db.users[uIndex].fullName = newName;
+    if (updatedTeen.isActive !== undefined) {
+      db.users[uIndex].isActive = updatedTeen.isActive;
+      db.users[uIndex].is_active = updatedTeen.isActive;
+    }
   }
 
   // Sync attendance names

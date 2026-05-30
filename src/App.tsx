@@ -15,6 +15,7 @@ import Contact from './pages/Contact';
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
 import TeenPortal from './pages/TeenPortal';
+import ChangePassword from './pages/ChangePassword';
 
 // Layout for Public-Facing Website WITH Header and Footer
 function PublicLayout() {
@@ -31,22 +32,7 @@ function PublicLayout() {
 
 // Protected Route Guard (For any logged-in user)
 function LoggedInGuard() {
-  const { isAuthenticated, loading } = useAuth();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-brand-bg flex items-center justify-center font-mono text-xs text-brand-muted">
-        Authenticating session context...
-      </div>
-    );
-  }
-
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
-}
-
-// Admin Route Guard (Requires Admin privileges specifically)
-function AdminGuard() {
-  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { isAuthenticated, user, loading } = useAuth();
 
   if (loading) {
     return (
@@ -57,7 +43,57 @@ function AdminGuard() {
   }
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  const needsChange = user?.mustChangePassword || user?.must_change_password;
+  if (needsChange) {
+    return <Navigate to="/change-password" replace />;
+  }
+
+  return <Outlet />;
+}
+
+// Admin Route Guard (Requires Admin privileges specifically)
+function AdminGuard() {
+  const { isAuthenticated, isAdmin, user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-brand-bg flex items-center justify-center font-mono text-xs text-brand-muted">
+        Authenticating session context...
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  const needsChange = user?.mustChangePassword || user?.must_change_password;
+  if (needsChange) {
+    return <Navigate to="/change-password" replace />;
+  }
+
   return isAdmin ? <Outlet /> : <Navigate to="/portal" replace />;
+}
+
+// Guard specifically for the Password Change Flow
+function PasswordChangeGuard() {
+  const { isAuthenticated, user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-brand-bg flex items-center justify-center font-mono text-xs text-brand-muted">
+        Authenticating session context...
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  const needsChange = user?.mustChangePassword || user?.must_change_password;
+  if (!needsChange) {
+    return <Navigate to={user?.role === 'admin' ? '/admin' : '/portal'} replace />;
+  }
+
+  return <Outlet />;
 }
 
 export default function App() {
@@ -76,6 +112,11 @@ export default function App() {
               <Route path="/resources" element={<Resources />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/login" element={<Login />} />
+            </Route>
+
+            {/* Password Change Flow */}
+            <Route element={<PasswordChangeGuard />}>
+              <Route path="/change-password" element={<ChangePassword />} />
             </Route>
 
             {/* Secure Teen Portal Layout */}

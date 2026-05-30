@@ -57,6 +57,41 @@ export function initDb() {
 
       let modified = false;
 
+      // Ensure fields on existing users and teens are backfilled
+      db.users.forEach((u: any) => {
+        if (u.isActive === undefined) { u.isActive = true; modified = true; }
+        if (u.is_active === undefined) { u.is_active = true; modified = true; }
+        if (u.mustChangePassword === undefined) { u.mustChangePassword = false; modified = true; }
+        if (u.must_change_password === undefined) { u.must_change_password = false; modified = true; }
+        if (u.role === 'teen' && !u.membershipId) {
+          if (u.username === 'samuel') { u.membershipId = 'TC001'; u.membership_id = 'TC001'; }
+          else if (u.username === 'esther') { u.membershipId = 'TC002'; u.membership_id = 'TC002'; }
+          else if (u.username === 'david') { u.membershipId = 'TC003'; u.membership_id = 'TC003'; }
+          else if (u.username === 'sarah') { u.membershipId = 'TC004'; u.membership_id = 'TC004'; }
+          else {
+            u.membershipId = 'TC' + String(Math.floor(100 + Math.random() * 900));
+            u.membership_id = u.membershipId;
+          }
+          modified = true;
+        }
+      });
+
+      db.teens.forEach((t: any) => {
+        if (t.isActive === undefined) { t.isActive = true; modified = true; }
+        if (t.is_active === undefined) { t.is_active = true; modified = true; }
+        if (!t.membershipId) {
+          const matchedUser = db.users.find((u: any) => u.teenId === t.id);
+          if (matchedUser) {
+            t.membershipId = matchedUser.membershipId;
+            t.membership_id = matchedUser.membership_id;
+          } else {
+            t.membershipId = 'TC' + String(Math.floor(100 + Math.random() * 900));
+            t.membership_id = t.membershipId;
+          }
+          modified = true;
+        }
+      });
+
       // 1. Verify admin
       const hasAdmin = db.users.some(u => u.username === 'admin');
       if (!hasAdmin) {
@@ -65,7 +100,11 @@ export function initDb() {
           username: 'admin',
           role: 'admin',
           fullName: 'Pastor John Mark',
-          passwordHash: adminPasswordHash
+          passwordHash: adminPasswordHash,
+          isActive: true,
+          is_active: true,
+          mustChangePassword: false,
+          must_change_password: false
         });
         modified = true;
       }
@@ -79,7 +118,13 @@ export function initDb() {
           role: 'teen',
           fullName: 'Samuel Adebayo',
           teenId: 'tn_1',
-          passwordHash: teenPasswordHash
+          passwordHash: teenPasswordHash,
+          membershipId: 'TC001',
+          membership_id: 'TC001',
+          isActive: true,
+          is_active: true,
+          mustChangePassword: false,
+          must_change_password: false
         });
         modified = true;
       }
@@ -93,7 +138,13 @@ export function initDb() {
           role: 'teen',
           fullName: 'Esther Vance',
           teenId: 'tn_2',
-          passwordHash: teenPasswordHash
+          passwordHash: teenPasswordHash,
+          membershipId: 'TC002',
+          membership_id: 'TC002',
+          isActive: true,
+          is_active: true,
+          mustChangePassword: false,
+          must_change_password: false
         });
         modified = true;
       }
@@ -122,7 +173,11 @@ export function initDb() {
       username: 'admin',
       role: 'admin',
       fullName: 'Pastor John Mark',
-      passwordHash: adminPasswordHash
+      passwordHash: adminPasswordHash,
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'usr_samuel',
@@ -130,7 +185,13 @@ export function initDb() {
       role: 'teen',
       fullName: 'Samuel Adebayo',
       teenId: 'tn_1',
-      passwordHash: teenPasswordHash
+      passwordHash: teenPasswordHash,
+      membershipId: 'TC001',
+      membership_id: 'TC001',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'usr_esther',
@@ -138,7 +199,13 @@ export function initDb() {
       role: 'teen',
       fullName: 'Esther Vance',
       teenId: 'tn_2',
-      passwordHash: teenPasswordHash
+      passwordHash: teenPasswordHash,
+      membershipId: 'TC002',
+      membership_id: 'TC002',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'usr_david',
@@ -146,7 +213,13 @@ export function initDb() {
       role: 'teen',
       fullName: 'David Kojo',
       teenId: 'tn_3',
-      passwordHash: teenPasswordHash
+      passwordHash: teenPasswordHash,
+      membershipId: 'TC003',
+      membership_id: 'TC003',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     }
   ];
 
@@ -160,9 +233,15 @@ export function initDb() {
       gender: 'Male',
       phoneNumber: '+234 812 3456 789',
       department: 'Choir',
-      groupName: 'Daniel\'s Band',
+      groupName: "Daniel's Band",
       profileImage: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200',
-      joinedDate: '2025-01-10'
+      joinedDate: '2025-01-10',
+      membershipId: 'TC001',
+      membership_id: 'TC001',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'tn_2',
@@ -174,7 +253,13 @@ export function initDb() {
       department: 'Drama',
       groupName: 'Grace Class',
       profileImage: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200',
-      joinedDate: '2025-02-14'
+      joinedDate: '2025-02-14',
+      membershipId: 'TC002',
+      membership_id: 'TC002',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'tn_3',
@@ -186,7 +271,13 @@ export function initDb() {
       department: 'Media',
       groupName: 'Zion Group',
       profileImage: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
-      joinedDate: '2025-03-01'
+      joinedDate: '2025-03-01',
+      membershipId: 'TC003',
+      membership_id: 'TC003',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     },
     {
       id: 'tn_4',
@@ -198,7 +289,13 @@ export function initDb() {
       department: 'Ushering',
       groupName: 'Grace Class',
       profileImage: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&q=80&w=200',
-      joinedDate: '2024-11-20'
+      joinedDate: '2024-11-20',
+      membershipId: 'TC004',
+      membership_id: 'TC004',
+      isActive: true,
+      is_active: true,
+      mustChangePassword: false,
+      must_change_password: false
     }
   ];
 
@@ -209,7 +306,13 @@ export function initDb() {
     role: 'teen',
     fullName: 'Sarah Jenkins',
     teenId: 'tn_4',
-    passwordHash: teenPasswordHash
+    passwordHash: teenPasswordHash,
+    membershipId: 'TC004',
+    membership_id: 'TC004',
+    isActive: true,
+    is_active: true,
+    mustChangePassword: false,
+    must_change_password: false
   });
 
   // Attendance

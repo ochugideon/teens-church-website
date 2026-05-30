@@ -53,8 +53,8 @@ export default function AdminDashboard() {
   const [showTeenModal, setShowTeenModal] = useState(false);
   const [editingTeen, setEditingTeen] = useState<TeenProfile | null>(null);
   const [teenForm, setTeenForm] = useState({
-    fullName: '', age: '', gender: 'Male' as const, phoneNumber: '',
-    department: 'None', groupName: "Daniel's Band", profileImage: ''
+    fullName: '', username: '', age: '', gender: 'Male' as 'Male' | 'Female', phoneNumber: '',
+    department: 'None', groupName: "Daniel's Band", profileImage: '', email: '', isActive: true
   });
 
   // Score Modal Spreadsheet & OCR analytics state
@@ -191,9 +191,16 @@ export default function AdminDashboard() {
   const openEditTeen = (t: TeenProfile) => {
     setEditingTeen(t);
     setTeenForm({
-      fullName: t.fullName, age: t.age.toString(), gender: t.gender,
-      phoneNumber: t.phoneNumber, department: t.department,
-      groupName: t.groupName, profileImage: t.profileImage
+      fullName: t.fullName,
+      username: t.username || '',
+      age: t.age.toString(),
+      gender: t.gender,
+      phoneNumber: t.phoneNumber || '',
+      department: t.department || 'None',
+      groupName: t.groupName || "Daniel's Band",
+      profileImage: t.profileImage || '',
+      email: t.email || '',
+      isActive: t.isActive !== false && t.is_active !== false
     });
     setShowTeenModal(true);
   };
@@ -430,9 +437,12 @@ export default function AdminDashboard() {
   };
 
   const filteredTeens = teens.filter(t => {
-    const matchStr = t.fullName.toLowerCase().includes(teenSearch.toLowerCase()) ||
+    const searchLow = teenSearch.toLowerCase();
+    const tMid = t.membershipId || t.membership_id || '';
+    const matchStr = t.fullName.toLowerCase().includes(searchLow) ||
                      (t.phoneNumber && t.phoneNumber.includes(teenSearch)) ||
-                     t.username.toLowerCase().includes(teenSearch.toLowerCase());
+                     t.username.toLowerCase().includes(searchLow) ||
+                     tMid.toLowerCase().includes(searchLow);
     const matchDept = deptFilter === 'All' || t.department === deptFilter;
     const matchGroup = groupFilter === 'All' || t.groupName === groupFilter;
     return matchStr && matchDept && matchGroup;
@@ -547,7 +557,7 @@ export default function AdminDashboard() {
 
             {activeTab === 'teens' && (
               <button
-                onClick={() => { setEditingTeen(null); setTeenForm({ fullName: '', age: '', gender: 'Male', phoneNumber: '', department: 'None', groupName: "Daniel's Band", profileImage: '' }); setShowTeenModal(true); }}
+                onClick={() => { setEditingTeen(null); setTeenForm({ fullName: '', username: '', age: '', gender: 'Male', phoneNumber: '', department: 'None', groupName: "Daniel's Band", profileImage: '', email: '', isActive: true }); setShowTeenModal(true); }}
                 className="px-4.5 py-2.5 bg-primary hover:bg-primary-hover text-white font-extrabold rounded-xl text-xs flex items-center space-x-1 shadow-md shadow-primary/15 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -769,8 +779,14 @@ export default function AdminDashboard() {
                             />
                             <div className="truncate">
                               <h4 className="font-extrabold text-white text-xs sm:text-sm truncate leading-tight">{teen.fullName}</h4>
-                              <p className="text-[9px] text-accent font-mono uppercase tracking-widest font-black mt-1 leading-none">🧬 {teen.groupName}</p>
+                              <p className="text-[9px] text-accent font-mono uppercase tracking-widest font-black mt-1 leading-none">🆔 ID: <span className="font-bold text-slate-200">{teen.membershipId || teen.membership_id}</span></p>
                               <p className="text-[10px] text-brand-muted font-mono mt-1 leading-none">🔑 U: <span className="font-bold text-slate-200">{teen.username}</span></p>
+                              <div className="mt-1 flex items-center space-x-1">
+                                <span className={`w-1.5 h-1.5 rounded-full ${(teen.isActive !== false && teen.is_active !== false) ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                                <span className={`text-[8.5px] uppercase font-bold tracking-wider font-mono ${(teen.isActive !== false && teen.is_active !== false) ? 'text-emerald-400' : 'text-red-400'}`}>
+                                  {(teen.isActive !== false && teen.is_active !== false) ? 'Active' : 'Deactivated'}
+                                </span>
+                              </div>
                             </div>
                           </div>
 
@@ -778,9 +794,11 @@ export default function AdminDashboard() {
                             <div>
                               <p>Age Bracket: <b className="text-white">{teen.age} years</b></p>
                               <p>Gender: <b className="text-white">{teen.gender}</b></p>
+                              <p>Study Band: <b className="text-slate-350">{teen.groupName}</b></p>
                             </div>
                             <div>
                               <p>Department: <b className="text-white">{teen.department}</b></p>
+                              <p>Email Desk: <b className="text-slate-350 truncate block max-w-[100px]" title={teen.email}>{teen.email || 'None'}</b></p>
                               <p>Enrolled: <b className="text-white">{teen.joinedDate}</b></p>
                             </div>
                           </div>
@@ -1573,6 +1591,22 @@ export default function AdminDashboard() {
                 />
               </div>
 
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono uppercase font-bold text-brand-muted">Username (Unique login)</label>
+                <input
+                  type="text" required disabled={!!editingTeen} value={teenForm.username} onChange={(e) => setTeenForm({ ...teenForm, username: e.target.value.toLowerCase().replace(/[^a-z0-9_.-]/g, '') })}
+                  placeholder="e.g. sam_adebisi" className="w-full px-3 py-2 rounded-xl outline-none focus:border-primary border border-brand-border/60 bg-slate-950 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono uppercase font-bold text-brand-muted">Email address (Optional)</label>
+                <input
+                  type="email" value={teenForm.email} onChange={(e) => setTeenForm({ ...teenForm, email: e.target.value })}
+                  placeholder="e.g. family@example.com" className="w-full px-3 py-2 rounded-xl border border-brand-border/60 bg-slate-950 text-white"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-[9px] font-mono uppercase font-bold text-brand-muted">Age Bracket</label>
@@ -1626,6 +1660,21 @@ export default function AdminDashboard() {
                   placeholder="e.g. paste portrait address" className="w-full px-3 py-2 rounded-xl border border-brand-border/60 bg-slate-950 text-white"
                 />
               </div>
+
+              {editingTeen && (
+                <div className="flex items-center justify-between p-2.5 bg-slate-950/40 rounded-xl border border-brand-border/40">
+                  <span className="text-[10px] font-mono uppercase font-bold text-brand-muted">Account Active Status</span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={teenForm.isActive}
+                      onChange={(e) => setTeenForm({ ...teenForm, isActive: e.target.checked })}
+                      className="sr-only peer"
+                    />
+                    <div className="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                  </label>
+                </div>
+              )}
 
               <button type="submit" className="w-full py-2.5 bg-primary hover:bg-primary-hover text-white font-black rounded-xl cursor-pointer">Save Profile</button>
             </form>

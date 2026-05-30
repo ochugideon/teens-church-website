@@ -5,7 +5,11 @@
       "username": "admin",
       "role": "admin",
       "fullName": "Pastor John Mark",
-      "passwordHash": "$2b$10$6A3zlj/mB1DaVaUgh3fhM.AKS7hNG/9xKxm2rREwUmmlvubHSQm8e"
+      "passwordHash": "$2b$10$6A3zlj/mB1DaVaUgh3fhM.AKS7hNG/9xKxm2rREwUmmlvubHSQm8e",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false
     },
     {
       "id": "usr_samuel",
@@ -13,15 +17,13 @@
       "role": "teen",
       "fullName": "Samuel Adebayo",
       "teenId": "tn_1",
-      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi"
-    },
-    {
-      "id": "usr_esther",
-      "username": "esther",
-      "role": "teen",
-      "fullName": "Esther Vance",
-      "teenId": "tn_2",
-      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi"
+      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false,
+      "membershipId": "TC001",
+      "membership_id": "TC001"
     },
     {
       "id": "usr_david",
@@ -29,7 +31,13 @@
       "role": "teen",
       "fullName": "David Kojo",
       "teenId": "tn_3",
-      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi"
+      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false,
+      "membershipId": "TC003",
+      "membership_id": "TC003"
     },
     {
       "id": "usr_sarah",
@@ -37,7 +45,27 @@
       "role": "teen",
       "fullName": "Sarah Jenkins",
       "teenId": "tn_4",
-      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi"
+      "passwordHash": "$2b$10$sHFa0H0MBIMTnjyq1Rah0.zFurt.0w.WXTaWqECM3QKLWKJGh3Ofi",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false,
+      "membershipId": "TC004",
+      "membership_id": "TC004"
+    },
+    {
+      "id": "usr_esther",
+      "username": "esther",
+      "role": "teen",
+      "fullName": "Esther Vance",
+      "teenId": "tn_2",
+      "passwordHash": "$2b$10$rFI8be6KYaeTAVP4muSJ2.uVJbmn60SXmlmujKQ7Vk0evsXTIs9rS",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false,
+      "membershipId": "TC002",
+      "membership_id": "TC002"
     }
   ],
   "teens": [
@@ -51,19 +79,11 @@
       "department": "Choir",
       "groupName": "Daniel's Band",
       "profileImage": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200",
-      "joinedDate": "2025-01-10"
-    },
-    {
-      "id": "tn_2",
-      "username": "esther",
-      "fullName": "Esther Vance",
-      "age": 16,
-      "gender": "Female",
-      "phoneNumber": "+234 809 8765 432",
-      "department": "Drama",
-      "groupName": "Grace Class",
-      "profileImage": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200",
-      "joinedDate": "2025-02-14"
+      "joinedDate": "2025-01-10",
+      "isActive": true,
+      "is_active": true,
+      "membershipId": "TC001",
+      "membership_id": "TC001"
     },
     {
       "id": "tn_3",
@@ -75,7 +95,11 @@
       "department": "Media",
       "groupName": "Zion Group",
       "profileImage": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200",
-      "joinedDate": "2025-03-01"
+      "joinedDate": "2025-03-01",
+      "isActive": true,
+      "is_active": true,
+      "membershipId": "TC003",
+      "membership_id": "TC003"
     },
     {
       "id": "tn_4",
@@ -87,7 +111,11 @@
       "department": "Ushering",
       "groupName": "Grace Class",
       "profileImage": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&q=80&w=200",
-      "joinedDate": "2024-11-20"
+      "joinedDate": "2024-11-20",
+      "isActive": true,
+      "is_active": true,
+      "membershipId": "TC004",
+      "membership_id": "TC004"
     }
   ],
   "attendance": [
@@ -95,14 +123,6 @@
       "id": "att_1",
       "teenId": "tn_1",
       "teenName": "Samuel Adebayo",
-      "date": "2026-05-10",
-      "status": "Present",
-      "markedBy": "admin"
-    },
-    {
-      "id": "att_2",
-      "teenId": "tn_2",
-      "teenName": "Esther Vance",
       "date": "2026-05-10",
       "status": "Present",
       "markedBy": "admin"
@@ -132,14 +152,6 @@
       "markedBy": "admin"
     },
     {
-      "id": "att_6",
-      "teenId": "tn_2",
-      "teenName": "Esther Vance",
-      "date": "2026-05-17",
-      "status": "Present",
-      "markedBy": "admin"
-    },
-    {
       "id": "att_7",
       "teenId": "tn_3",
       "teenName": "David Kojo",
@@ -164,14 +176,6 @@
       "markedBy": "admin"
     },
     {
-      "id": "att_10",
-      "teenId": "tn_2",
-      "teenName": "Esther Vance",
-      "date": "2026-05-24",
-      "status": "Absent",
-      "markedBy": "admin"
-    },
-    {
       "id": "att_11",
       "teenId": "tn_3",
       "teenName": "David Kojo",
@@ -184,6 +188,30 @@
       "teenId": "tn_4",
       "teenName": "Sarah Jenkins",
       "date": "2026-05-24",
+      "status": "Present",
+      "markedBy": "admin"
+    },
+    {
+      "id": "att_1779920825150_575",
+      "teenId": "tn_1",
+      "teenName": "Samuel Adebayo",
+      "date": "2026-05-27",
+      "status": "Present",
+      "markedBy": "admin"
+    },
+    {
+      "id": "att_1779920825150_371",
+      "teenId": "tn_3",
+      "teenName": "David Kojo",
+      "date": "2026-05-27",
+      "status": "Present",
+      "markedBy": "admin"
+    },
+    {
+      "id": "att_1779920825150_433",
+      "teenId": "tn_4",
+      "teenName": "Sarah Jenkins",
+      "date": "2026-05-27",
       "status": "Present",
       "markedBy": "admin"
     }
@@ -206,24 +234,6 @@
       "score": 90,
       "date": "2026-05-15",
       "remarks": "Recited Psalm 119 lines perfectly."
-    },
-    {
-      "id": "res_3",
-      "teenId": "tn_2",
-      "teenName": "Esther Vance",
-      "subject": "Bible Study",
-      "score": 78,
-      "date": "2026-05-08",
-      "remarks": "Good preparation."
-    },
-    {
-      "id": "res_4",
-      "teenId": "tn_2",
-      "teenName": "Esther Vance",
-      "subject": "Memory Verse",
-      "score": 95,
-      "date": "2026-05-15",
-      "remarks": "Phenomenal accuracy."
     },
     {
       "id": "res_5",
@@ -251,6 +261,42 @@
       "score": 92,
       "date": "2026-04-18",
       "remarks": "Excellent essay assignment."
+    },
+    {
+      "id": "res_bnneowl8d_1779920932812",
+      "teenId": "tn_1",
+      "teenName": "Samuel Adebayo",
+      "subject": "Bible Study",
+      "score": 15,
+      "date": "2026-05-31",
+      "remarks": "Spreadsheet Entry Ledger"
+    },
+    {
+      "id": "res_m3jfsetol_1779921147621",
+      "teenId": "tn_1",
+      "teenName": "Samuel Adebayo",
+      "subject": "Bible Study",
+      "score": 69,
+      "date": "2026-05-30",
+      "remarks": "great"
+    },
+    {
+      "id": "res_l2cjkig2p_1779921147622",
+      "teenId": "tn_3",
+      "teenName": "David Kojo",
+      "subject": "Bible Study",
+      "score": 73,
+      "date": "2026-05-30",
+      "remarks": "keep it up"
+    },
+    {
+      "id": "res_ac11uujak_1779921147622",
+      "teenId": "tn_4",
+      "teenName": "Sarah Jenkins",
+      "subject": "Bible Study",
+      "score": 91,
+      "date": "2026-05-30",
+      "remarks": "super performance"
     }
   ],
   "announcements": [
@@ -306,22 +352,63 @@
         "tn_3"
       ],
       "imageUrl": "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&q=80&w=800"
-    },
-    {
-      "id": "evt_3",
-      "title": "Worship and S'mores Under the Stars",
-      "description": "A quiet evening of acoustic worship songs, stargazing testimony sharing, and heart-to-heart devotional insights by the bonfire. Bring a warm jacket or a comfortable outdoor mat!",
-      "date": "2026-05-15",
-      "time": "19:00",
-      "location": "West Lawn Campsite",
-      "registrationOpen": false,
-      "registeredTeens": [
-        "tn_1",
-        "tn_2",
-        "tn_4"
-      ],
-      "imageUrl": "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&q=80&w=800"
     }
   ],
-  "tests": []
+  "tests": [
+    {
+      "id": "quiz_1",
+      "title": "Scripture Trivia & Life of Paul",
+      "description": "A quick 4-question interactive check regarding Apostle Paul's missionary journeys and basic scripture logic.",
+      "subject": "Bible Study",
+      "questions": [
+        {
+          "id": "q1",
+          "questionText": "In what city was Saul of Tarsus blinded by a light on his way?",
+          "options": [
+            "Jerusalem",
+            "Damascus",
+            "Antioch",
+            "Rome"
+          ],
+          "correctAnswerIndex": 1
+        },
+        {
+          "id": "q2",
+          "questionText": "Who was Paul's main companion during his first missionary journey?",
+          "options": [
+            "Silas",
+            "Barnabas",
+            "Timothy",
+            "Luke"
+          ],
+          "correctAnswerIndex": 1
+        },
+        {
+          "id": "q3",
+          "questionText": "How many books of the New Testament did Paul write or are traditionally attributed to him?",
+          "options": [
+            "7",
+            "10",
+            "14",
+            "27"
+          ],
+          "correctAnswerIndex": 2
+        },
+        {
+          "id": "q4",
+          "questionText": "'For God so loved the world that He gave His only begotten Son...' is found where in the bible?",
+          "options": [
+            "Matthew 3:16",
+            "Luke 2:10",
+            "John 3:16",
+            "Romans 8:28"
+          ],
+          "correctAnswerIndex": 2
+        }
+      ],
+      "createdDate": "2026-05-27",
+      "dueDate": "2026-06-26",
+      "active": true
+    }
+  ]
 }

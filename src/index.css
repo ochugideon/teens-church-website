@@ -45,10 +45,108 @@
   --brand-bg-card: #FFFFFF;
   --brand-text: #0F172A;
   --brand-muted: #475569;
-  --brand-border: #E2E8F0;
+  --brand-border: #CBD5E1;
   --slate-900: #F1F5F9;
   --slate-950: #FFFFFF;
   --slate-800: #E2E8F0;
+}
+
+/* Light mode high-contrast and readability overrides */
+html.light {
+  svg {
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
+  }
+
+  /* Override hardcoded text colors on body cards, containers and modals to retain contrast */
+  .text-white:not(
+    button, 
+    button *, 
+    a, 
+    a *, 
+    [class*="bg-primary"],
+    [class*="bg-primary"] *,
+    [class*="bg-secondary"],
+    [class*="bg-secondary"] *,
+    .bg-emerald-400,
+    .bg-emerald-400 *,
+    .bg-emerald-500,
+    .bg-emerald-500 *,
+    .bg-emerald-600,
+    .bg-emerald-600 *,
+    .bg-emerald-950,
+    .bg-emerald-950 *,
+    .bg-red-400,
+    .bg-red-400 *,
+    .bg-red-500,
+    .bg-red-500 *,
+    .bg-red-600,
+    .bg-red-600 *,
+    .bg-red-950,
+    .bg-red-950 *,
+    .shrink-0
+  ),
+  .text-slate-100,
+  .text-slate-150,
+  .text-slate-200,
+  .text-slate-205,
+  .text-slate-300,
+  .text-slate-305,
+  .text-slate-350,
+  .text-zinc-100,
+  .text-zinc-200,
+  .text-zinc-300 {
+    color: var(--brand-text) !important;
+  }
+
+  .text-slate-400,
+  .text-slate-500,
+  .text-zinc-400,
+  .text-zinc-500 {
+    color: var(--brand-muted) !important;
+  }
+
+  /* Sharp high-contrast borders for card separating lines */
+  .border,
+  .border-t,
+  .border-b,
+  .border-r,
+  .border-l,
+  [class*="border-brand-border"] {
+    border-color: #E2E8F0 !important;
+  }
+
+  /* High legibility for form inputs and selections */
+  input,
+  textarea,
+  select {
+    color: var(--brand-text) !important;
+    background-color: #FFFFFF !important;
+    border-color: #CBD5E1 !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748B !important;
+  }
+
+  option {
+    color: var(--brand-text) !important;
+    background-color: #FFFFFF !important;
+  }
+
+  /* Make bold emphasis elements perfectly dark and clear */
+  b, strong {
+    color: var(--brand-text) !important;
+  }
+
+  td {
+    color: var(--brand-text) !important;
+  }
+
+  th {
+    color: var(--brand-muted) !important;
+    font-weight: 700 !important;
+  }
 }
 
 body {

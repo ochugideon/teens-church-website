@@ -66,6 +66,48 @@
       "must_change_password": false,
       "membershipId": "TC002",
       "membership_id": "TC002"
+    },
+    {
+      "id": "usr_1780144974450",
+      "username": "praiseamd",
+      "role": "teen",
+      "fullName": "Praise Amodu",
+      "teenId": "tn_1780144974240",
+      "passwordHash": "$2b$10$TVDtKo9lECnw/fL7SR2qj.TwykG2KzI9mB16JZYYYgJnddR3xDxKa",
+      "membershipId": "TC005",
+      "membership_id": "TC005",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": true,
+      "must_change_password": true
+    },
+    {
+      "id": "usr_1780156190158",
+      "username": "peaceamd",
+      "role": "teen",
+      "fullName": "peace amodu",
+      "teenId": "tn_1780156190064",
+      "passwordHash": "$2b$10$/fIWVe76sN1v7iK9QDyOeOnUzraAEdiRAQm2NuqDwcoeypGWhOrC2",
+      "membershipId": "TC006",
+      "membership_id": "TC006",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": true,
+      "must_change_password": true
+    },
+    {
+      "id": "usr_1780156731408",
+      "username": "realmamd",
+      "role": "teen",
+      "fullName": "Realm Amodu",
+      "teenId": "tn_1780156731325",
+      "passwordHash": "$2b$10$pj9jLcSJQKE5Xs2pDaRj5OLhXXzhbLSK2NNg5k8YELygCiixcBxui",
+      "membershipId": "TC007",
+      "membership_id": "TC007",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false
     }
   ],
   "teens": [
@@ -83,7 +125,8 @@
       "isActive": true,
       "is_active": true,
       "membershipId": "TC001",
-      "membership_id": "TC001"
+      "membership_id": "TC001",
+      "email": ""
     },
     {
       "id": "tn_3",
@@ -115,7 +158,65 @@
       "isActive": true,
       "is_active": true,
       "membershipId": "TC004",
-      "membership_id": "TC004"
+      "membership_id": "TC004",
+      "email": ""
+    },
+    {
+      "id": "tn_1780144974240",
+      "username": "praiseamd",
+      "fullName": "Praise Amodu",
+      "age": 15,
+      "gender": "Male",
+      "phoneNumber": "08084987258",
+      "department": "Media",
+      "groupName": "Daniel's Band",
+      "profileImage": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200",
+      "joinedDate": "2026-05-30",
+      "membershipId": "TC005",
+      "membership_id": "TC005",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": true,
+      "must_change_password": true,
+      "email": ""
+    },
+    {
+      "id": "tn_1780156190064",
+      "username": "peaceamd",
+      "fullName": "peace amodu",
+      "age": 13,
+      "gender": "Male",
+      "phoneNumber": "08084987258",
+      "department": "None",
+      "groupName": "Daniel's Band",
+      "profileImage": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200",
+      "joinedDate": "2026-05-30",
+      "membershipId": "TC006",
+      "membership_id": "TC006",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": true,
+      "must_change_password": true,
+      "email": "ochugideon@gmail.com"
+    },
+    {
+      "id": "tn_1780156731325",
+      "username": "realmamd",
+      "fullName": "Realm Amodu",
+      "age": 14,
+      "gender": "Male",
+      "phoneNumber": "08084987258",
+      "department": "None",
+      "groupName": "Daniel's Band",
+      "profileImage": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200",
+      "joinedDate": "2026-05-30",
+      "membershipId": "TC007",
+      "membership_id": "TC007",
+      "isActive": true,
+      "is_active": true,
+      "mustChangePassword": false,
+      "must_change_password": false,
+      "email": "ochugideon@gmail.com"
     }
   ],
   "attendance": [

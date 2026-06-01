@@ -166,12 +166,26 @@ export default function AdminDashboard() {
     try {
       if (editingTeen) {
         await api.put(`/teens/${editingTeen.id}`, teenForm);
+        setShowTeenModal(false);
+        setEditingTeen(null);
+        refreshData();
       } else {
-        await api.post('/teens', teenForm);
+        const response = await api.post('/teens', teenForm);
+        const { teen, defaultPassword } = response.data;
+        setShowTeenModal(false);
+        setEditingTeen(null);
+        await refreshData();
+        
+        // Show high-clarity instructions
+        alert(
+          `🎉 Enrolled Successfully!\n\n` +
+          `Please share these login credentials with ${teen.fullName}:\n` +
+          `• Membership ID: ${teen.membershipId || teen.membership_id}\n` +
+          `• Username: ${teen.username}\n` +
+          `• Temporary Password: ${defaultPassword || 'ChangeMe123!'}\n\n` +
+          `On their first login, they will be immediately prompted to set their custom private password of choice.`
+        );
       }
-      setShowTeenModal(false);
-      setEditingTeen(null);
-      refreshData();
     } catch (err: any) {
       alert(err?.response?.data?.error || 'Failed to submit profile.');
     }
@@ -1580,7 +1594,7 @@ export default function AdminDashboard() {
             </button>
 
             <h3 className="font-extrabold text-white text-[15px] sm:text-base">{editingTeen ? 'Edit Student Profile' : 'Enroll Highschool Youngster'}</h3>
-            <p className="text-[10px] text-brand-muted font-mono leading-relaxed p-2 border border-brand-border/40 bg-slate-950 rounded-xl">ℹ ENROLLING AUTOMATICALLY FORGES A USER SECURITY ACCOUNT IN LOGIN ROLLS.</p>
+            <p className="text-[10px] text-brand-muted font-mono leading-relaxed p-2 border border-brand-border/40 bg-slate-950 rounded-xl">ℹ ENROLLING AUTOMATICALLY CREATES A TEEN LOGIN ACCOUNT. THE TEMPORARY PASSWORD TO PROVIDE THEM IS: <strong className="text-primary font-bold">ChangeMe123!</strong></p>
 
             <form onSubmit={submitTeen} className="space-y-3.5 text-xs text-brand-text">
               <div className="space-y-1">

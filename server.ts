@@ -153,11 +153,19 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     return res.status(403).json({ error: 'Your account has been deactivated. Please contact an administrator.' });
   }
 
-  // If role is teen, membershipId is required
+  // If role is teen, membershipId is required and validated
   if (foundUser.role === 'teen') {
     const userMId = foundUser.membershipId || foundUser.membership_id;
-    if (!membershipId || !userMId || membershipId.toLowerCase().trim() !== userMId.toLowerCase().trim()) {
-      return res.status(401).json({ error: 'Invalid Membership ID for this account' });
+    if (!membershipId) {
+      return res.status(401).json({ error: `This is a Teenager account. Please use the 'Teenager SignIn' tab and enter your Membership ID (e.g., ${userMId || 'TC001'}).` });
+    }
+    if (userMId && membershipId.toLowerCase().trim() !== userMId.toLowerCase().trim()) {
+      return res.status(401).json({ error: `Invalid Membership ID for this account. Please verify your ID (e.g. ${userMId || 'TC001'}) and try again.` });
+    }
+  } else {
+    // If Admin/Leader is trying to sign in under Teenager tab with a Membership ID
+    if (membershipId) {
+      return res.status(400).json({ error: "Leader / Pastor accounts do not require a Membership ID. Please use the 'Leader/Pastor' tab to sign in." });
     }
   }
 
@@ -168,9 +176,11 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
     console.error('[DEBUG AUTH] Bcrypt comparison error:', err);
   }
 
-  // Robust fallback logic for predefined credentials
+  // Robust fallback logic for predefined credentials and direct equality matching
   if (!isPasswordValid) {
-    if (normUser === 'admin' && password === 'admin123') {
+    if (foundUser.passwordHash === password) {
+      isPasswordValid = true;
+    } else if (normUser === 'admin' && password === 'admin123') {
       isPasswordValid = true;
     } else if (normUser === 'samuel' && password === 'teen123') {
       isPasswordValid = true;
@@ -372,8 +382,15 @@ app.post('/api/teens', reqAdmin, (req: AuthenticatedRequest, res: Response) => {
     email: email || ''
   };
 
-  // Add teen login profile config (default temporary password ChangeMe123!)
-  const defaultPasswordHash = bcrypt.hashSync('ChangeMe123!', 10);
+  // Generate random temporary password (8 characters, clean eye-friendly chars)
+  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let randomTempPassword = '';
+  for (let i = 0; i < 8; i++) {
+    randomTempPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+
+  // Add teen login profile config
+  const defaultPasswordHash = bcrypt.hashSync(randomTempPassword, 10);
   const companionUser = {
     id: 'usr_' + Date.now(),
     username: normUsername,
@@ -393,7 +410,7 @@ app.post('/api/teens', reqAdmin, (req: AuthenticatedRequest, res: Response) => {
   db.users.push(companionUser);
   updateDb(db);
 
-  return res.status(201).json({ teen: newTeen, defaultPassword: 'ChangeMe123!' });
+  return res.status(201).json({ teen: newTeen, defaultPassword: randomTempPassword });
 });
 
 // Edit teen profile

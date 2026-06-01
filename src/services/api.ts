@@ -243,7 +243,10 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
     // Membership ID validation for teens
     if (foundUser.role === 'teen') {
       const uMid = foundUser.membershipId || foundUser.membership_id;
-      if (!membershipId || !uMid || membershipId.toLowerCase().trim() !== uMid.toLowerCase().trim()) {
+      if (!membershipId) {
+        return makeError(`This is a Teenager account. Please use the 'Teenager SignIn' tab and enter your Membership ID (e.g., ${uMid || 'TC001'}).`, 401, config);
+      }
+      if (uMid && membershipId.toLowerCase().trim() !== uMid.toLowerCase().trim()) {
         return makeError('Invalid Membership ID for this account', 401, config);
       }
     }
@@ -426,13 +429,20 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
         email: email || ''
       };
 
+      // Generate random temporary password (8 characters, clean eye-friendly chars)
+      const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let randomTempPassword = '';
+      for (let i = 0; i < 8; i++) {
+        randomTempPassword += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+
       const companionUser = {
         id: 'usr_' + Date.now(),
         username: normUsername,
         role: 'teen' as const,
         fullName,
         teenId,
-        passwordHash: 'ChangeMe123!',
+        passwordHash: randomTempPassword,
         membershipId: mId,
         membership_id: mId,
         isActive: true,
@@ -447,7 +457,7 @@ const runLocalStorageMockServer = (config: any): Promise<any> => {
       setStoredList('teens', teens);
       setStoredList('users', users);
 
-      return makeResponse({ teen: newTeen, defaultPassword: 'ChangeMe123!' }, 201, config);
+      return makeResponse({ teen: newTeen, defaultPassword: randomTempPassword }, 201, config);
     }
   }
 

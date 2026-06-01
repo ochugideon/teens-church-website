@@ -134,6 +134,7 @@ export default function ChangePassword() {
           >
             <span>{submitting ? 'Updating Password...' : 'Activate Workspace'}</span>
           </button>
+          
         </form>
 
         <div className="border-t border-brand-border/40 pt-4 text-center select-none">
